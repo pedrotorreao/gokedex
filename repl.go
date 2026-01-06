@@ -1,6 +1,12 @@
 package main
 
-import "strings"
+import (
+	"bufio"
+	"fmt"
+	"log"
+	"os"
+	"strings"
+)
 
 func cleanInput(text string) []string {
 	// make the whole string lowercase:
@@ -21,4 +27,22 @@ func cleanInput(text string) []string {
 	return cleanedInput
 }
 
+func replInit() {
+	scanner := bufio.NewScanner(os.Stdin)
+	for {
+		fmt.Print("Pokedex > ")
 
+		scanner.Scan()
+		if err := scanner.Err(); err != nil {
+			log.Fatal(err)
+		}
+
+		text := scanner.Text()
+		text_slice := cleanInput(text)
+		if len(text_slice) == 0 {
+			fmt.Println("Invalid input. Please, enter some text.")
+			continue
+		}
+		fmt.Printf("Your command was: %s\n", text_slice[0])
+	}
+}
