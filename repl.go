@@ -37,12 +37,22 @@ func replInit() {
 			log.Fatal(err)
 		}
 
-		text := scanner.Text()
-		text_slice := cleanInput(text)
-		if len(text_slice) == 0 {
+		text_input := cleanInput(scanner.Text())
+		if len(text_input) == 0 {
 			fmt.Println("Invalid input. Please, enter some text.")
 			continue
 		}
-		fmt.Printf("Your command was: %s\n", text_slice[0])
+
+		commandIn := text_input[0]
+
+		if cmd, exists := getCommandRegistry()[commandIn]; exists {
+			err := cmd.callback()
+			if err != nil {
+				fmt.Printf("Error executing command '%s': %v\n", commandIn, err)
+			}
+			continue
+		} else {
+			fmt.Printf("Unknown command: %s. Type 'help' to see available commands.\n", commandIn)
+		}
 	}
 }
