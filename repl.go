@@ -6,7 +6,15 @@ import (
 	"log"
 	"os"
 	"strings"
+
+	"github.com/pedrotorreao/gokedex/internal/pokeapi"
 )
+
+type config struct {
+	pokeApiClient    pokeapi.Client
+	nextLocationsURL *string
+	prevLocationsURL *string
+}
 
 func cleanInput(text string) []string {
 	// make the whole string lowercase:
@@ -27,7 +35,7 @@ func cleanInput(text string) []string {
 	return cleanedInput
 }
 
-func replInit() {
+func replInit(cfg *config) {
 	scanner := bufio.NewScanner(os.Stdin)
 	for {
 		fmt.Print("Pokedex > ")
@@ -46,7 +54,7 @@ func replInit() {
 		commandIn := text_input[0]
 
 		if cmd, exists := getCommandRegistry()[commandIn]; exists {
-			err := cmd.callback()
+			err := cmd.callback(cfg)
 			if err != nil {
 				fmt.Printf("Error executing command '%s': %v\n", commandIn, err)
 			}
