@@ -11,6 +11,16 @@ func (c *Client) ListLocations(pageURL *string) (ResponseShallowLocationAreas, e
 	if pageURL != nil {
 		url = *pageURL
 	}
+	// check if the url is already on the cache:
+	data, ok := c.cache.Get(url)
+	if ok {
+		locationsResponse := ResponseShallowLocationAreas{}
+		err := json.Unmarshal(data, &locationsResponse)
+		if err != nil {
+			return ResponseShallowLocationAreas{}, err
+		}
+		return locationsResponse, nil
+	}
 
 	// setup the http request:
 	req, err := http.NewRequest("GET", url, nil)
@@ -25,10 +35,12 @@ func (c *Client) ListLocations(pageURL *string) (ResponseShallowLocationAreas, e
 	}
 	defer res.Body.Close()
 
-	data, err := io.ReadAll(res.Body)
+	data, err = io.ReadAll(res.Body)
 	if err != nil {
 		return ResponseShallowLocationAreas{}, err
 	}
+
+	c.cache.Add(url, data)
 
 	locationsResponse := ResponseShallowLocationAreas{}
 	err = json.Unmarshal(data, &locationsResponse)
