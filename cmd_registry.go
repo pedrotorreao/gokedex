@@ -9,7 +9,7 @@ import (
 type cliCommand struct {
 	name        string
 	description string
-	callback    func(cfg *config) error
+	callback    func(cfg *config, locationArea string) error
 }
 
 func getCommandRegistry() map[string]cliCommand {
@@ -34,16 +34,21 @@ func getCommandRegistry() map[string]cliCommand {
 			description: "Get the previous page of locations",
 			callback:    commandMapb,
 		},
+		"explore": {
+			name:        "explore",
+			description: "Get the list of all the pokemons located in the given area",
+			callback:    commandExplore,
+		},
 	}
 }
 
-func commandExit(cfg *config) error {
+func commandExit(cfg *config, locationArea string) error {
 	fmt.Println("Closing the Pokedex... Goodbye!")
 	os.Exit(0)
 	return nil
 }
 
-func commandHelp(cfg *config) error {
+func commandHelp(cfg *config, locationArea string) error {
 	fmt.Printf("Welcome to the Pokedex!\nUsage:\n\n")
 
 	for _, cmd := range getCommandRegistry() {
@@ -53,7 +58,7 @@ func commandHelp(cfg *config) error {
 	return nil
 }
 
-func commandMapf(cfg *config) error {
+func commandMapf(cfg *config, locationArea string) error {
 	locationsResponse, err := cfg.pokeApiClient.ListLocations(cfg.nextLocationsURL)
 	if err != nil {
 		return err
@@ -69,7 +74,7 @@ func commandMapf(cfg *config) error {
 	return nil
 }
 
-func commandMapb(cfg *config) error {
+func commandMapb(cfg *config, locationArea string) error {
 	if cfg.prevLocationsURL == nil {
 		return errors.New("you're on the first page")
 	}
@@ -84,6 +89,26 @@ func commandMapb(cfg *config) error {
 
 	for _, location := range locationsResponse.Results {
 		fmt.Println(location.Name)
+	}
+
+	return nil
+}
+
+func commandExplore(cfg *config, locationArea string) error {
+	if locationArea == "" {
+		return errors.New("you must provide a location area name")
+	}
+
+	fmt.Printf("Exploring %s...\n", locationArea)
+
+	locationResponse, err := cfg.pokeApiClient.GetLocation(locationArea)
+	if err != nil {
+		return err
+	}
+
+	fmt.Println("Found Pokemon:")
+	for _, encounter := range locationResponse.PokemonEncounters {
+		fmt.Printf(" - %s\n", encounter.Pokemon.Name)
 	}
 
 	return nil

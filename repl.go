@@ -40,7 +40,9 @@ func replInit(cfg *config) {
 	for {
 		fmt.Print("Pokedex > ")
 
-		scanner.Scan()
+		if !scanner.Scan() {
+			break
+		}
 		if err := scanner.Err(); err != nil {
 			log.Fatal(err)
 		}
@@ -53,8 +55,13 @@ func replInit(cfg *config) {
 
 		commandIn := text_input[0]
 
+		var locationArea string
+		if len(text_input) == 2 {
+			locationArea = text_input[1]
+		}
+
 		if cmd, exists := getCommandRegistry()[commandIn]; exists {
-			err := cmd.callback(cfg)
+			err := cmd.callback(cfg, locationArea)
 			if err != nil {
 				fmt.Printf("Error executing command '%s': %v\n", commandIn, err)
 			}
