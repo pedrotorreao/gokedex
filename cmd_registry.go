@@ -132,10 +132,11 @@ func commandCatch(cfg *config, args string) error {
 		return err
 	}
 
-	upperLim := int(float32(pokemonResponse.BaseExperience) * 1.5)
-	userChance := rand.Intn(upperLim)
-
-	if userChance > pokemonResponse.BaseExperience {
+	// Catch probability logic: harder for higher base experience
+	// Most Pokemon have base experience between 30 and 300, max is 608.
+	// Using 700 as the upper limit for the random throw.
+	const catchDifficulty = 700
+	if rand.Intn(catchDifficulty) > pokemonResponse.BaseExperience {
 		cfg.pokeApiClient.AddToPokedex(pokemonResponse.Name, pokemonResponse)
 		fmt.Printf("%s was caught!\n", pokemonResponse.Name)
 	} else {
