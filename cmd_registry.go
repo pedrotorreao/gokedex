@@ -3,13 +3,14 @@ package main
 import (
 	"errors"
 	"fmt"
+	"math/rand"
 	"os"
 )
 
 type cliCommand struct {
 	name        string
 	description string
-	callback    func(cfg *config, locationArea string) error
+	callback    func(cfg *config, args string) error
 }
 
 func getCommandRegistry() map[string]cliCommand {
@@ -39,16 +40,21 @@ func getCommandRegistry() map[string]cliCommand {
 			description: "Get the list of all the pokemons located in the given area",
 			callback:    commandExplore,
 		},
+		"catch": {
+			name:        "catch",
+			description: "Catch a pokemon",
+			callback:    commandCatch,
+		},
 	}
 }
 
-func commandExit(cfg *config, locationArea string) error {
+func commandExit(cfg *config, args string) error {
 	fmt.Println("Closing the Pokedex... Goodbye!")
 	os.Exit(0)
 	return nil
 }
 
-func commandHelp(cfg *config, locationArea string) error {
+func commandHelp(cfg *config, args string) error {
 	fmt.Printf("Welcome to the Pokedex!\nUsage:\n\n")
 
 	for _, cmd := range getCommandRegistry() {
@@ -58,7 +64,7 @@ func commandHelp(cfg *config, locationArea string) error {
 	return nil
 }
 
-func commandMapf(cfg *config, locationArea string) error {
+func commandMapf(cfg *config, args string) error {
 	locationsResponse, err := cfg.pokeApiClient.ListLocations(cfg.nextLocationsURL)
 	if err != nil {
 		return err
@@ -74,7 +80,7 @@ func commandMapf(cfg *config, locationArea string) error {
 	return nil
 }
 
-func commandMapb(cfg *config, locationArea string) error {
+func commandMapb(cfg *config, args string) error {
 	if cfg.prevLocationsURL == nil {
 		return errors.New("you're on the first page")
 	}
@@ -94,14 +100,14 @@ func commandMapb(cfg *config, locationArea string) error {
 	return nil
 }
 
-func commandExplore(cfg *config, locationArea string) error {
-	if locationArea == "" {
+func commandExplore(cfg *config, args string) error {
+	if args == "" {
 		return errors.New("you must provide a location area name")
 	}
 
-	fmt.Printf("Exploring %s...\n", locationArea)
+	fmt.Printf("Exploring %s...\n", args)
 
-	locationResponse, err := cfg.pokeApiClient.GetLocation(locationArea)
+	locationResponse, err := cfg.pokeApiClient.GetLocation(args)
 	if err != nil {
 		return err
 	}
@@ -109,6 +115,31 @@ func commandExplore(cfg *config, locationArea string) error {
 	fmt.Println("Found Pokemon:")
 	for _, encounter := range locationResponse.PokemonEncounters {
 		fmt.Printf(" - %s\n", encounter.Pokemon.Name)
+	}
+
+	return nil
+}
+
+func commandCatch(cfg *config, args string) error {
+	if args == "" {
+		return errors.New("you must provide a pokemon name")
+	}
+
+	fmt.Printf("Throwing a Pokeball at %s...\n", args)
+
+	pokemonResponse, err := cfg.pokeApiClient.GetPokemon(args)
+	if err != nil {
+		return err
+	}
+
+	upperLim := int(float32(pokemonResponse.BaseExperience) * 1.5)
+	userChance := rand.Intn(upperLim)
+
+	if userChance > pokemonResponse.BaseExperience {
+		cfg.pokeApiClient.AddToPokedex(pokemonResponse.Name, pokemonResponse)
+		fmt.Printf("%s was caught!\n", pokemonResponse.Name)
+	} else {
+		fmt.Printf("%s escaped!\n", pokemonResponse.Name)
 	}
 
 	return nil
