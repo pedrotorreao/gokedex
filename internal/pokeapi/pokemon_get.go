@@ -2,6 +2,7 @@ package pokeapi
 
 import (
 	"encoding/json"
+	"fmt"
 	"io"
 	"net/http"
 )
@@ -53,5 +54,27 @@ func (c *Client) AddToPokedex(pokemonName string, pokemonResponse ResponsePokemo
 	c.pokedex.caught[pokemonName] = Pokemon{
 		Name:           pokemonResponse.Name,
 		BaseExperience: pokemonResponse.BaseExperience,
+		Height:         pokemonResponse.Height,
+		Weight:         pokemonResponse.Weight,
+		Stats:          pokemonResponse.Stats,
+		Types:          pokemonResponse.Types,
 	}
+}
+
+func (c *Client) GetFromPokedex(pokemonName string) (Pokemon, bool) {
+	pokemon, ok := c.pokedex.caught[pokemonName]
+	if !ok {
+		fmt.Printf("you haven't caught %s yet\n", pokemonName)
+
+		return Pokemon{}, false
+	}
+	return pokemon, true
+}
+
+func (c *Client) GetPokedex() []string {
+	var allPokemonsCaught []string
+	for pokemon := range c.pokedex.caught {
+		allPokemonsCaught = append(allPokemonsCaught, pokemon)
+	}
+	return allPokemonsCaught
 }

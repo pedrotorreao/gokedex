@@ -45,6 +45,16 @@ func getCommandRegistry() map[string]cliCommand {
 			description: "Catch a pokemon",
 			callback:    commandCatch,
 		},
+		"inspect": {
+			name:        "inspect",
+			description: "Inspect a pokemon",
+			callback:    commandInspect,
+		},
+		"pokedex": {
+			name:        "pokedex",
+			description: "List all the pokemons you've caught",
+			callback:    commandPokedex,
+		},
 	}
 }
 
@@ -143,5 +153,41 @@ func commandCatch(cfg *config, args string) error {
 		fmt.Printf("%s escaped!\n", pokemonResponse.Name)
 	}
 
+	return nil
+}
+
+func commandInspect(cfg *config, args string) error {
+	if args == "" {
+		return errors.New("you must provide a pokemon name")
+	}
+
+	pokemon, ok := cfg.pokeApiClient.GetFromPokedex(args)
+	if !ok {
+		return nil
+	}
+
+	fmt.Printf("Name: %s\n", pokemon.Name)
+	fmt.Printf("Base Experience: %d\n", pokemon.BaseExperience)
+	fmt.Printf("Height: %d\n", pokemon.Height)
+	fmt.Printf("Weight: %d\n", pokemon.Weight)
+
+	fmt.Printf("Stats:\n")
+	for _, stat := range pokemon.Stats {
+		fmt.Printf(" - %s: %d\n", stat.Stat.Name, stat.BaseStat)
+	}
+
+	fmt.Printf("Types:\n")
+	for _, t := range pokemon.Types {
+		fmt.Printf(" - %s\n", t.Type.Name)
+	}
+
+	return nil
+}
+
+func commandPokedex(cfg *config, args string) error {
+	fmt.Printf("Your Pokedex:\n")
+	for _, pokemon := range cfg.pokeApiClient.GetPokedex() {
+		fmt.Printf(" - %s\n", pokemon)
+	}
 	return nil
 }
