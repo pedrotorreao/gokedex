@@ -11,5 +11,6 @@ func main() {
 	cfg := &config{
 		pokeApiClient: pokeClient,
 	}
+	cfg.commands = getCommandRegistry()
 	replInit(cfg)
 }

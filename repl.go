@@ -14,6 +14,7 @@ type config struct {
 	pokeApiClient    pokeapi.Client
 	nextLocationsURL *string
 	prevLocationsURL *string
+	commands         map[string]cliCommand
 }
 
 func cleanInput(text string) []string {
@@ -59,7 +60,7 @@ func replInit(cfg *config) {
 			option = text_input[1]
 		}
 
-		if cmd, exists := getCommandRegistry()[commandIn]; exists {
+		if cmd, exists := cfg.commands[commandIn]; exists {
 			err := cmd.callback(cfg, option)
 			if err != nil {
 				fmt.Printf("Error executing command '%s': %v\n", commandIn, err)
